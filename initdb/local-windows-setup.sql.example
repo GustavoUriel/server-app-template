@@ -1,0 +1,10 @@
+-- Setup inicial en MySQL Server (Windows, desarrollo local).
+-- Ejecutar como root en MySQL Workbench o: mysql -u root -p < local-windows-setup.sql
+-- Reemplazar valores por los de tu .env (DB_NAME, DB_USER, DB_PASSWORD).
+
+CREATE DATABASE IF NOT EXISTS my_flask_app
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'my_flask_app_user'@'localhost' IDENTIFIED BY 'change_me';
+GRANT ALL PRIVILEGES ON my_flask_app.* TO 'my_flask_app_user'@'localhost';
+FLUSH PRIVILEGES;

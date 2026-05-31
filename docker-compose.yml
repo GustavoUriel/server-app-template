@@ -1,0 +1,32 @@
+# Servidor Linux: docker compose up -d --build
+# La base MariaDB es compartida (contenedor mariadb en red flask_shared_apps).
+# NO incluye DB local – en Windows usás MySQL Server + run-local.bat.
+name: my-flask-app
+
+services:
+  web:
+    build: .
+    container_name: my_flask_app_web
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DB_HOST: ${DB_HOST:-mariadb}
+      DB_PORT: ${DB_PORT:-3306}
+      DB_USER: ${DB_USER:-my_flask_app_user}
+      DB_PASSWORD: ${DB_PASSWORD}
+      DB_NAME: ${DB_NAME:-my_flask_app}
+      INSTANCE_DIR: ${INSTANCE_DIR:-instance}
+    volumes:
+      - my_flask_app_instance:/app/instance
+    networks:
+      - flask_shared_apps
+    ports:
+      - "8000:8000"
+
+volumes:
+  my_flask_app_instance:
+
+networks:
+  flask_shared_apps:
+    external: true

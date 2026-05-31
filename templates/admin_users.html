@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block title %}Usuarios – {{ config.APP_NAME }}{% endblock %}
+
+{% block extra_head %}
+<style>
+    table { width: 100%; border-collapse: collapse; margin-top: 1rem; font-size: .9rem; }
+    th, td { text-align: left; padding: .6rem .75rem; border-bottom: 1px solid var(--border); }
+    th { color: var(--text-light); font-weight: 600; }
+    .badge {
+        display: inline-block; padding: .15rem .5rem; border-radius: 999px;
+        font-size: .75rem; font-weight: 600;
+    }
+    .badge.admin { background: #dbeafe; color: #1d4ed8; }
+    .badge.user { background: #f1f5f9; color: #475569; }
+    .actions { display: flex; gap: .5rem; flex-wrap: wrap; }
+    .btn-sm { padding: .35rem .7rem; font-size: .8rem; }
+    .btn-danger { background: var(--error); }
+    .add-form {
+        display: grid; grid-template-columns: 1fr auto auto;
+        gap: .75rem; align-items: end; margin-top: 1.5rem;
+    }
+    @media (max-width: 640px) {
+        .add-form { grid-template-columns: 1fr; }
+    }
+    label { display: block; font-size: .85rem; color: var(--text-light); margin-bottom: .25rem; }
+    input[type=email] {
+        width: 100%; padding: .55rem .75rem; border: 1px solid var(--border);
+        border-radius: 8px; font: inherit;
+    }
+    .checkbox-row { display: flex; align-items: center; gap: .4rem; white-space: nowrap; }
+</style>
+{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: .25rem;">Usuarios autorizados</h2>
+    <p style="color: var(--text-light); font-size: .9rem;">
+        Solo los emails listados acá pueden ingresar con Google.
+    </p>
+
+    {% if users %}
+    <table>
+        <thead>
+            <tr>
+                <th>Email</th>
+                <th>Rol</th>
+                <th>Alta</th>
+                <th>Acciones</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for u in users %}
+            <tr>
+                <td>{{ u.email }}</td>
+                <td>
+                    {% if u.is_admin %}
+                        <span class="badge admin">Admin</span>
+                    {% else %}
+                        <span class="badge user">Usuario</span>
+                    {% endif %}
+                </td>
+                <td>{{ u.created_at.strftime('%Y-%m-%d') if u.created_at else '—' }}</td>
+                <td>
+                    <div class="actions">
+                        <form method="post" action="{{ url_for('admin_users.toggle_admin', user_id=u.id) }}">
+                            <button type="submit" class="btn btn-sm btn-outline">
+                                {% if u.is_admin %}Quitar admin{% else %}Hacer admin{% endif %}
+                            </button>
+                        </form>
+                        <form method="post" action="{{ url_for('admin_users.delete_user', user_id=u.id) }}"
+                              onsubmit="return confirm('¿Eliminar {{ u.email }}?');">
+                            <button type="submit" class="btn btn-sm btn-danger">Eliminar</button>
+                        </form>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+    {% else %}
+    <p style="margin-top: 1rem; color: var(--text-light);">No hay usuarios cargados.</p>
+    {% endif %}
+
+    <form method="post" class="add-form">
+        <input type="hidden" name="action" value="add">
+        <div>
+            <label for="email">Agregar email</label>
+            <input type="email" id="email" name="email" placeholder="usuario@gmail.com" required>
+        </div>
+        <div class="checkbox-row">
+            <input type="checkbox" id="is_admin" name="is_admin" value="1">
+            <label for="is_admin" style="margin:0;">Administrador</label>
+        </div>
+        <button type="submit" class="btn">Agregar</button>
+    </form>
+</div>
+{% endblock %}

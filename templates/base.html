@@ -1,0 +1,99 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}{{ config.APP_NAME }}{% endblock %}</title>
+    <style>
+        :root {
+            --bg: #f4f6f9;
+            --white: #fff;
+            --text: #1a1a2e;
+            --text-light: #64748b;
+            --border: #e2e8f0;
+            --navy: #1a3a6b;
+            --success: #059669;
+            --error: #dc2626;
+            --info: #2563eb;
+        }
+        * { box-sizing: border-box; margin: 0; padding: 0; }
+        body {
+            font-family: system-ui, -apple-system, sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            min-height: 100vh;
+        }
+        header {
+            background: var(--white);
+            border-bottom: 1px solid var(--border);
+            padding: 1rem 2rem;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+        }
+        header h1 { font-size: 1.1rem; color: var(--navy); }
+        header nav { display: flex; gap: 1rem; align-items: center; }
+        header a { color: var(--navy); text-decoration: none; font-size: .9rem; }
+        header a:hover { text-decoration: underline; }
+        main { padding: 2rem; max-width: 900px; margin: 0 auto; }
+        .flash {
+            padding: .75rem 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            font-size: .9rem;
+        }
+        .flash.success { background: #d1fae5; color: var(--success); }
+        .flash.error { background: #fee2e2; color: var(--error); }
+        .flash.info { background: #dbeafe; color: var(--info); }
+        .card {
+            background: var(--white);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+        }
+        .btn {
+            display: inline-block;
+            padding: .6rem 1.2rem;
+            background: var(--navy);
+            color: var(--white);
+            border-radius: 8px;
+            text-decoration: none;
+            font-size: .9rem;
+            border: none;
+            cursor: pointer;
+        }
+        .btn:hover { opacity: .9; }
+        .btn-outline {
+            background: transparent;
+            color: var(--navy);
+            border: 1px solid var(--border);
+        }
+    </style>
+    {% block extra_head %}{% endblock %}
+</head>
+<body>
+    <header>
+        <h1>{{ config.APP_NAME }}</h1>
+        <nav>
+            <a href="{{ url_for('public.index') }}">Inicio</a>
+            {% if current_user.is_authenticated %}
+                <a href="{{ url_for('public.dashboard') }}">Dashboard</a>
+                {% if current_user.is_admin %}
+                    <a href="{{ url_for('admin_users.panel') }}">Usuarios</a>
+                {% endif %}
+                <a href="{{ url_for('auth.logout') }}">Salir</a>
+            {% else %}
+                <a href="{{ url_for('auth.login_page') }}">Ingresar</a>
+            {% endif %}
+        </nav>
+    </header>
+    <main>
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="flash {{ category }}">{{ message }}</div>
+            {% endfor %}
+        {% endwith %}
+        {% block content %}{% endblock %}
+    </main>
+</body>
+</html>

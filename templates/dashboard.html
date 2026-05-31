@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Dashboard – {{ config.APP_NAME }}{% endblock %}
+
+{% block content %}
+<div class="card">
+    <h2 style="margin-bottom: .5rem;">Dashboard</h2>
+    <p style="color: var(--text-light); margin-bottom: 1rem;">
+        Sesión activa como <strong>{{ current_user.email }}</strong>
+        {% if current_user.is_admin %}(admin){% endif %}.
+    </p>
+    <p style="color: var(--text-light); font-size: .9rem;">
+        Esta página es un placeholder. Agregá tus blueprints y templates acá.
+    </p>
+    {% if current_user.is_admin %}
+    <p style="margin-top: 1rem;">
+        <a href="{{ url_for('admin_users.panel') }}" class="btn">Administrar usuarios</a>
+    </p>
+    {% endif %}
+</div>
+{% endblock %}

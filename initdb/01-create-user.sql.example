@@ -1,0 +1,11 @@
+-- SQL para crear la base y el usuario en MariaDB COMPARTIDA del servidor.
+-- Ejecutar como root en el contenedor mariadb (red flask_shared_apps).
+-- Para desarrollo en Windows con MySQL Server, usar local-windows-setup.sql.example.
+-- Reemplazar los valores de ejemplo por los de tu .env.
+
+CREATE DATABASE IF NOT EXISTS my_flask_app
+    CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+
+CREATE USER IF NOT EXISTS 'my_flask_app_user'@'%' IDENTIFIED BY 'change_me';
+GRANT ALL PRIVILEGES ON my_flask_app.* TO 'my_flask_app_user'@'%';
+FLUSH PRIVILEGES;
